@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using System.IO.Compression;
+using Microsoft.AspNetCore.ResponseCompression;
 using DemoServer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -12,6 +14,12 @@ var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions()
 {
     ContentRootPath = contentRoot,
     WebRootPath = webRoot
+});
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
 });
 // Clear all logging, since we don't need any.
 builder.Logging.ClearProviders();
@@ -27,6 +35,12 @@ app.UseStaticFiles(new StaticFileOptions {
             DefaultContentType = "application/octet-stream"
         });
 
+var size = FileUtil.CalculateSize(contentRoot);
 Console.WriteLine($"Chrome should now open at '{url}'. If it doesn't, open the url manually in any browser.");
+Console.WriteLine("Demo size:");
+Console.WriteLine($"No compression: {size.Bytes/1024} Kb ({size.Bytes/1024/1024} Mb)");
+Console.WriteLine($"Gzip: {size.GzBytes/1024} Kb ({size.GzBytes/1024/1024} Mb)");
+Console.WriteLine($"Brotli: {size.BrBytes/1024} Kb ({size.BrBytes/1024/1024} Mb)");
+
 Console.WriteLine("Press Ctrl-C to exit");
 await app.RunAsync();
