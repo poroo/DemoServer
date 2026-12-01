@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.IO.Compression;
 using Microsoft.AspNetCore.ResponseCompression;
 using DemoServer;
 using Microsoft.AspNetCore.Builder;
@@ -9,6 +8,7 @@ using Microsoft.Extensions.Logging;
 
 const string webRoot = "demo";
 var contentRoot = $"{Directory.GetCurrentDirectory()}";
+var demoDir = Path.Combine(contentRoot, webRoot);
 
 var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions()
 {
@@ -35,12 +35,12 @@ app.UseStaticFiles(new StaticFileOptions {
             DefaultContentType = "application/octet-stream"
         });
 
-var size = FileUtil.CalculateSize(contentRoot);
+var size = FileUtil.CalculateSize(demoDir);
 Console.WriteLine($"Chrome should now open at '{url}'. If it doesn't, open the url manually in any browser.");
 Console.WriteLine("Demo size:");
-Console.WriteLine($"No compression: {size.Bytes/1024} Kb ({size.Bytes/1024/1024} Mb)");
-Console.WriteLine($"Gzip: {size.GzBytes/1024} Kb ({size.GzBytes/1024/1024} Mb)");
-Console.WriteLine($"Brotli: {size.BrBytes/1024} Kb ({size.BrBytes/1024/1024} Mb)");
+Console.WriteLine($"No compression: {size.Bytes/1024d:F1} Kb ({size.Bytes/1024/1024} Mb, {size.Bytes} bytes)");
+Console.WriteLine($"Gzip: {size.GzBytes/1024d:F1} Kb ({size.GzBytes/1024/1024} Mb, {size.GzBytes} bytes)");
+Console.WriteLine($"Brotli: {size.BrBytes/1024d:F1} Kb ({size.BrBytes/1024/1024} Mb, {size.BrBytes} bytes)");
 
 Console.WriteLine("Press Ctrl-C to exit");
 await app.RunAsync();

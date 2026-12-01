@@ -24,9 +24,9 @@ public static class FileUtil
 
     private static long CalculateBrotli(string file)
     {
-        using FileStream input = File.OpenRead(file);
-        using MemoryStream output = new MemoryStream();
-        using BrotliStream compressor = new BrotliStream(output, CompressionMode.Compress);
+        using var input = File.OpenRead(file);
+        using var output = new MemoryStream();
+        using var compressor = new BrotliStream(output, CompressionMode.Compress);
         input.CopyTo(compressor);
         compressor.Flush();
         return output.Length;
@@ -34,9 +34,9 @@ public static class FileUtil
     
     private static long CalculateGzip(string file)
     {
-        using FileStream input = File.OpenRead(file);
-        using MemoryStream output = new MemoryStream();
-        using GZipStream compressor = new GZipStream(output, CompressionMode.Compress);
+        using var input = File.OpenRead(file);
+        using var output = new MemoryStream();
+        using var compressor = new GZipStream(output, CompressionMode.Compress);
         input.CopyTo(compressor);
         compressor.Flush();
         return output.Length;
